@@ -12,15 +12,18 @@ sphinx:
 # Optionally build your docs in additional formats such as PDF and ePub
 formats: all
 
+# Dependencies are managed with uv (see pyproject.toml and uv.lock), as in CI.
+# https://docs.readthedocs.io/en/stable/build-customization.html#install-dependencies-with-uv
 build:
-  os: ubuntu-22.04
+  os: ubuntu-24.04
   tools:
-    python: "3.11"
-
-python:
-  install:
-    - method: pip
-      path: .
-    - requirements: docs/requirements.txt
-    - requirements: requirements-dev.txt
-    - requirements: requirements.txt
+    python: "3.13"
+  jobs:
+    pre_create_environment:
+      - asdf plugin add uv
+      - asdf install uv latest
+      - asdf global uv latest
+    create_environment:
+      - uv venv "${READTHEDOCS_VIRTUALENV_PATH}"
+    install:
+      - UV_PROJECT_ENVIRONMENT="${READTHEDOCS_VIRTUALENV_PATH}" uv sync --frozen --no-default-groups --group docs
