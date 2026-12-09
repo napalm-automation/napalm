@@ -1,0 +1,6 @@
+Load for five secs: 1%/0%; one minute: 0%; five minutes: 0%
+No time source, *13:06:54.024 GMT Wed Dec 9 2026
+
+Interface              IP-Address      OK? Method Status                Protocol
+Vlan1                  unassigned      YES NVRAM  up                    down    
+GigabitEthernet0/0     unassigned      YES NVRAM  administratively down down    

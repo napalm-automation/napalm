@@ -846,6 +846,7 @@ class IOSDriver(NetworkDriver):
         """
         output = re.sub(r"^Load for five secs.*$", "", output, flags=re.M)
         output = re.sub(r"^Time source is .*$", "", output, flags=re.M)
+        output = re.sub(r"^No time source.*$", "", output, flags=re.M)
         return output.strip()
 
     def _is_vss(self):

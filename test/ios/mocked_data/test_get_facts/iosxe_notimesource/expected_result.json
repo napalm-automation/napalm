@@ -1,0 +1,10 @@
+{
+	"os_version": "Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.12.8, RELEASE SOFTWARE (fc1)",
+	"uptime": 2169120,
+	"interface_list": ["Vlan1", "GigabitEthernet0/0"],
+	"vendor": "Cisco",
+	"serial_number": "CAT1234A5UV",
+	"model": "C9500-48Y4C",
+	"hostname": "IOSXR-NO-TIMESOURCE",
+	"fqdn": "IOSXR-NO-TIMESOURCE.example.com"
+}
