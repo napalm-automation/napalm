@@ -1,0 +1,7 @@
+Load for five secs: 0%/0%; one minute: 0%; five minutes: 0%
+No time source, *13:08:30.486 GMT Wed Dec 9 2026
+
+Default domain is example.com
+Name servers are 8.8.8.8, 10.0.0.1
+NAME  TTL  CLASS   TYPE      DATA/ADDRESS
+-----------------------------------------
