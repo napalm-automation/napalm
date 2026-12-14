@@ -1,0 +1,7 @@
+Load for five secs: 3%/0%; one minute: 3%; five minutes: 3%
+Time source is NTP, 09:52:02.377 GMT Mon Dec 14 2026
+
+Default domain is example.com
+Name servers are 8.8.8.8, 10.0.0.1
+NAME  TTL  CLASS   TYPE      DATA/ADDRESS
+-----------------------------------------
