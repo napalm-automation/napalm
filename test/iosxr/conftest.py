@@ -51,7 +51,7 @@ class FakeIOSXRDevice(BaseTestDouble):
     def close(self):
         pass
 
-    def make_rpc_call(self, rpc_call, encoded=True):
+    def make_rpc_call(self, rpc_call, encoded=True, ignore_partial_errors=False):
         filename = "{}.txt".format(self.sanitize_text(rpc_call))
         try:
             full_path = self.find_file(filename)

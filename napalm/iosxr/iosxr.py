@@ -668,7 +668,11 @@ class IOSXRDriver(NetworkDriver):
             else:
                 rpc_command = "<Get><AdminOperational><MemorySummary>\
                 </MemorySummary></AdminOperational></Get>"
-            result_tree = ETREE.fromstring(self.device.make_rpc_call(rpc_command))
+            # IOS-XR 6.5.3 and 6.6.2 flag an error on the unused <Detail> part of this reply,
+            # while the <Summary> part read below is valid
+            result_tree = ETREE.fromstring(
+                self.device.make_rpc_call(rpc_command, ignore_partial_errors=True)
+            )
 
             for node in result_tree.xpath(".//Node"):
                 if (

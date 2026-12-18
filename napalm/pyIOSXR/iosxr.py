@@ -154,12 +154,17 @@ class IOSXR(object):
                 "type object '%s' has no attribute '%s'" % (self.__class__.__name__, item)
             )
 
-    def make_rpc_call(self, rpc_command):
+    def make_rpc_call(self, rpc_command, ignore_partial_errors=False):
         """
         Allow a user to query a device directly using XML-requests.
 
         :param rpc_command: (str) rpc command such as:
                                   <Get><Operational><LLDP><NodeTable></NodeTable></LLDP></Operational></Get>
+        :param ignore_partial_errors: (bool) Some IOS-XR versions answer a <Get> request with valid
+                                  data, but also flag an error on a part of the tree they could not
+                                  fill in. If True, such a reply is logged and returned instead of
+                                  raising XMLCLIError, as long as it still contains data
+                                  (default: False).
         """
         # ~~~ hack: ~~~
         if not self.is_alive():
@@ -168,7 +173,7 @@ class IOSXR(object):
             self.open()  # reopen
             logger.debug("Re-opening tunnel before making RPC Call")
         # ~~~ end hack ~~~
-        result = self._execute_rpc(rpc_command)
+        result = self._execute_rpc(rpc_command, ignore_partial_errors=ignore_partial_errors)
         logger.debug(result)
         return ET.tostring(result)
 
@@ -391,8 +396,17 @@ class IOSXR(object):
         self._unlock_xml_agent()
         return str(output.replace("XML>", "").strip())
 
+    @staticmethod
+    def _has_data_besides_errors(root):
+        """Tell whether a <Get> reply carries at least one real value next to its errors."""
+        return any(
+            node.get("ErrorMsg") is None and node.text and node.text.strip()
+            for get in root.findall("Get")
+            for node in get.iter()
+        )
+
     # previous module function __execute_rpc__
-    def _execute_rpc(self, command_xml, delay_factor=0.1):
+    def _execute_rpc(self, command_xml, delay_factor=0.1, ignore_partial_errors=False):
         xml_rpc_command = (
             '<?xml version="1.0" encoding="UTF-8"?><Request MajorVersion="1" MinorVersion="0">'
             + command_xml
@@ -416,8 +430,23 @@ class IOSXR(object):
         childs = [x.tag for x in list(root)]
 
         result_summary = root.find("ResultSummary")
+        has_errors = result_summary is not None and int(result_summary.get("ErrorCount", 0)) > 0
 
-        if result_summary is not None and int(result_summary.get("ErrorCount", 0)) > 0:
+        if (
+            has_errors
+            and ignore_partial_errors
+            and "CLI" not in childs
+            and "Commit" not in childs
+            and self._has_data_besides_errors(root)
+        ):
+            for node in root.iter():
+                if node.get("ErrorMsg"):
+                    logger.warning(
+                        "Ignoring a partial error in the device reply: %s", node.get("ErrorMsg")
+                    )
+            has_errors = False
+
+        if has_errors:
             if "CLI" in childs:
                 error_msg = root.find("CLI").get("ErrorMsg") or ""
             elif "Commit" in childs:
