@@ -1,0 +1,14 @@
+{
+    "Gi0/0/0/3": [
+        {
+            "hostname": "very-long-router-hostname.example.net",
+            "port": "Gi0/0/0/1"
+        }
+    ],
+    "Gi0/0/0/4": [
+        {
+            "hostname": "switch-nocap",
+            "port": "Eth1/1"
+        }
+    ]
+}

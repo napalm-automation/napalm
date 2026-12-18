@@ -1,0 +1,14 @@
+{
+    "Gi0/0/0/1": [
+        {
+            "hostname": "NXOS-Spine-1",
+            "port": "Eth2/2"
+        }
+    ],
+    "Gi0/0/0/2": [
+        {
+            "hostname": "NXOS-Spine-2",
+            "port": "Eth2/2"
+        }
+    ]
+}

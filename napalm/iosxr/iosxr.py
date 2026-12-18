@@ -777,17 +777,43 @@ class IOSXRDriver(NetworkDriver):
     def get_lldp_neighbors(self):
         # init result dict
         lldp = {}
-        sh_lldp = self.device.show_lldp_neighbors().splitlines()[5:-3]
+        sh_lldp = self.device.show_lldp_neighbors().splitlines()
 
-        for n in sh_lldp:
-            local_interface = n.split()[1]
-            if local_interface not in lldp.keys():
+        in_table = False
+        pending_device_id = None
+        for line in sh_lldp:
+            stripped = line.strip()
+            if not in_table:
+                if stripped.startswith("Device ID"):
+                    in_table = True
+                continue
+            if not stripped:
+                continue
+            if stripped.startswith("Total entries displayed"):
+                break
+
+            fields = stripped.split()
+            if len(fields) == 1:
+                pending_device_id = fields[0]
+                continue
+            if pending_device_id is not None:
+                fields = [pending_device_id] + fields
+                pending_device_id = None
+            if len(fields) < 4:
+                continue
+
+            hostname = napalm.base.helpers.convert(str, fields[0])
+            local_interface = fields[1]
+            port = napalm.base.helpers.convert(
+                str, " ".join(fields[4:]) if len(fields) >= 5 else fields[3]
+            )
+            if local_interface not in lldp:
                 lldp[local_interface] = []
 
             lldp[local_interface].append(
                 {
-                    "hostname": napalm.base.helpers.convert(str, n.split()[0]),
-                    "port": napalm.base.helpers.convert(str, n.split()[4]),
+                    "hostname": hostname,
+                    "port": port,
                 }
             )
 
