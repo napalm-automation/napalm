@@ -1,0 +1,10 @@
+{
+	"os_version": "ISR Software (X86_64_LINUX_IOSD-UNIVERSALK9-M), Version 17.12.8, RELEASE SOFTWARE (fc1)",
+	"uptime": 81840,
+	"interface_list": ["GigabitEthernet0/0/0", "GigabitEthernet0", "Loopback1"],
+	"vendor": "Cisco",
+	"serial_number": "FDO12345ABC",
+	"model": "ISR4331/K9",
+	"hostname": "IOSXR-TIMESOURCE",
+	"fqdn": "IOSXR-TIMESOURCE.example.com"
+}
