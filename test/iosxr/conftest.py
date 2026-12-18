@@ -57,8 +57,9 @@ class FakeIOSXRDevice(BaseTestDouble):
             full_path = self.find_file(filename)
         except OSError:
             # Some versions of IOSXR require different form of get_facts call
-            # so replicate the failure here (to ultimately force the other form)
-            if "PlatformInventory" in rpc_call:
+            # (and ASR9K of the LLDP NodeTable call), so replicate the failure
+            # here (to ultimately force the other form)
+            if "PlatformInventory" in rpc_call or "<LLDP><NodeTable></NodeTable>" in rpc_call:
                 raise XMLCLIError
             else:
                 raise
