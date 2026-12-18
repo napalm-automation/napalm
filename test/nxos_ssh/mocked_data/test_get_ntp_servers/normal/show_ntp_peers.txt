@@ -2,4 +2,5 @@
   Peer IP Address               Serv/Peer          
 --------------------------------------------------
   152.2.21.1                    Server (configured) 
-  130.126.24.24                 Server (configured) 
+  130.126.24.24                 Server (configured)
+  2001:db8::4101                Peer (configured)
