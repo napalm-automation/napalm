@@ -969,14 +969,9 @@ class NXOSSSHDriver(NXOSDriverBase):
         output = self._send_command(command)
 
         for line in output.splitlines():
-            # Skip first two lines and last line of command output
-            if line == "" or "-----" in line or "Peer IP Address" in line:
-                continue
-            elif not ipaddress.ip_address(len(line.split()[0])).is_multicast:
-                peer_addr = line.split()[0]
-                ntp_entities[peer_addr] = {}
-            else:
-                raise ValueError("Did not correctly find a Peer IP Address")
+            fields = line.split()
+            if len(fields) >= 2 and fields[1] == peer_type:
+                ntp_entities[helpers.ip(fields[0])] = {}
 
         return ntp_entities
 
