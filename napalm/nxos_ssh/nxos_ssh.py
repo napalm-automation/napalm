@@ -407,7 +407,7 @@ def bgp_summary_parser(bgp_summary):
         bgp_data["address_family"][afi] = prefixes_dict
         bgp_data["local_as"] = local_as
         # FIX, hard-coding
-        bgp_data["remote_id"] = "0.0.0.0"
+        bgp_data["remote_id"] = "0.0.0.0"  # noqa: S104
         bgp_new_dict[neighbor] = bgp_data
 
     bgp_return_dict[vrf]["peers"] = bgp_new_dict
@@ -971,14 +971,9 @@ class NXOSSSHDriver(NXOSDriverBase):
         output = self._send_command(command)
 
         for line in output.splitlines():
-            # Skip first two lines and last line of command output
-            if line == "" or "-----" in line or "Peer IP Address" in line:
-                continue
-            elif not ipaddress.ip_address(len(line.split()[0])).is_multicast:
-                peer_addr = line.split()[0]
-                ntp_entities[peer_addr] = {}
-            else:
-                raise ValueError("Did not correctly find a Peer IP Address")
+            fields = line.split()
+            if len(fields) >= 2 and fields[1] == peer_type:
+                ntp_entities[helpers.ip(fields[0])] = {}
 
         return ntp_entities
 
