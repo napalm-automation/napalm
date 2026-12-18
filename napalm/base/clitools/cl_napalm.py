@@ -7,7 +7,8 @@ import json
 import logging
 import argparse
 import getpass
-import pkg_resources
+import pkgutil
+from importlib.metadata import version
 from functools import wraps
 
 
@@ -17,12 +18,9 @@ def debugging(name):
         def wrapper(*args, **kwargs):
             censor_parameters = ["password"]
             censored_kwargs = {
-                k: v if k not in censor_parameters else "*******"
-                for k, v in kwargs.items()
+                k: v if k not in censor_parameters else "*******" for k, v in kwargs.items()
             }
-            logger.debug(
-                "{} - Calling with args: {}, {}".format(name, args, censored_kwargs)
-            )
+            logger.debug("{} - Calling with args: {}, {}".format(name, args, censored_kwargs))
             try:
                 r = func(*args, **kwargs)
                 logger.debug("{} - Successful".format(name))
@@ -156,9 +154,9 @@ def check_installed_packages():
     logger.debug("Gathering napalm packages")
     napalm_packages = sorted(
         [
-            "{}=={}".format(i.key, i.version)
-            for i in pkg_resources.working_set
-            if i.key.startswith("napalm")
+            "{}=={}".format(i.name, version(i.name))
+            for i in list(pkgutil.iter_modules())
+            if i.name.startswith("napalm")
         ]
     )
     for n in napalm_packages:
@@ -249,9 +247,7 @@ def configuration_change(device, config_file, strategy, dry_run):
 def call_getter(device, method, **kwargs):
     logger.debug("{} - Attempting to resolve method".format(method))
     func = getattr(device, method)
-    logger.debug(
-        "{} - Attempting to call method with kwargs: {}".format(method, kwargs)
-    )
+    logger.debug("{} - Attempting to call method with kwargs: {}".format(method, kwargs))
     r = func(**kwargs)
     logger.debug("{} - Response".format(method))
     print(json.dumps(r, indent=4))

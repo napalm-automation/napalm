@@ -4,9 +4,8 @@ Fork of pynxos library from network to code and mzbenami
 Reimplemented by ktbyers to support XML-RPC in addition to JSON-RPC
 """
 
-from __future__ import print_function, unicode_literals
-
 from builtins import super
+from ipaddress import ip_address
 from typing import Optional, List, Dict, Any
 
 import requests
@@ -17,8 +16,6 @@ from requests.packages.urllib3.exceptions import InsecureRequestWarning  # type:
 import json
 
 from lxml import etree
-
-from six import string_types
 
 from napalm.nxapi_plumbing.errors import (
     NXAPIError,
@@ -52,7 +49,7 @@ class RPCBase(object):
             elif transport == "https":
                 port = 443
 
-        self.url = "{}://{}:{}/ins".format(transport, host, port)
+        self.url = "{}://{}:{}/ins".format(transport, self._format_host(host), port)
         self.username = username
         self.password = password
         self.timeout = timeout
@@ -62,14 +59,23 @@ class RPCBase(object):
         self.cmd_method_raw: str
         self.headers: Dict
 
+    @staticmethod
+    def _format_host(host: str) -> str:
+        """Wrap literal IPv6 addresses in brackets as required by RFC 3986 section 3.2.2."""
+        if host.startswith("["):
+            return host
+        try:
+            is_ipv6 = ip_address(host).version == 6
+        except ValueError:
+            return host
+        return "[{}]".format(host) if is_ipv6 else host
+
     def _process_api_response(
         self, response: Response, commands: List[str], raw_text: bool = False
     ) -> List[Any]:
         raise NotImplementedError("Method must be implemented in child class")
 
-    def _nxapi_command_conf(
-        self, commands: List[str], method: Optional[str] = None
-    ) -> List[Any]:
+    def _nxapi_command_conf(self, commands: List[str], method: Optional[str] = None) -> List[Any]:
         raise NotImplementedError("Method must be implemented in child class")
 
     def _build_payload(
@@ -81,9 +87,7 @@ class RPCBase(object):
     ) -> str:
         raise NotImplementedError("Method must be implemented in child class")
 
-    def _nxapi_command(
-        self, commands: List[str], method: Optional[str] = None
-    ) -> List[Any]:
+    def _nxapi_command(self, commands: List[str], method: Optional[str] = None) -> List[Any]:
         raise NotImplementedError("Method must be implemented in child class")
 
     def _send_request(self, commands: List[str], method: str) -> Response:
@@ -123,13 +127,11 @@ class RPCClient(RPCBase):
         self.cmd_method_conf = "cli"
         self.cmd_method_raw = "cli_ascii"
 
-    def _nxapi_command(
-        self, commands: List[str], method: Optional[str] = None
-    ) -> List[Any]:
+    def _nxapi_command(self, commands: List[str], method: Optional[str] = None) -> List[Any]:
         """Send a command down the NX-API channel."""
         if method is None:
             method = self.cmd_method
-        if isinstance(commands, string_types):
+        if isinstance(commands, str):
             commands = [commands]
 
         raw_text = True if method == "cli_ascii" else False
@@ -138,9 +140,7 @@ class RPCClient(RPCBase):
         api_response = self._process_api_response(response, commands, raw_text=raw_text)
         return api_response
 
-    def _nxapi_command_conf(
-        self, commands: List[str], method: Optional[str] = None
-    ) -> List[Any]:
+    def _nxapi_command_conf(self, commands: List[str], method: Optional[str] = None) -> List[Any]:
         if method is None:
             method = self.cmd_method_conf
         return self._nxapi_command(commands=commands, method=method)
@@ -226,13 +226,11 @@ class XMLClient(RPCBase):
         self.cmd_method_conf = "cli_conf"
         self.cmd_method_raw = "cli_show_ascii"
 
-    def _nxapi_command(
-        self, commands: List[str], method: Optional[str] = None
-    ) -> List[Any]:
+    def _nxapi_command(self, commands: List[str], method: Optional[str] = None) -> List[Any]:
         """Send a command down the NX-API channel."""
         if method is None:
             method = self.cmd_method
-        if isinstance(commands, string_types):
+        if isinstance(commands, str):
             commands = [commands]
 
         response = self._send_request(commands, method=method)
@@ -242,9 +240,7 @@ class XMLClient(RPCBase):
             self._error_check(command_response)
         return api_response
 
-    def _nxapi_command_conf(
-        self, commands: List[str], method: Optional[str] = None
-    ) -> List[Any]:
+    def _nxapi_command_conf(self, commands: List[str], method: Optional[str] = None) -> List[Any]:
         if method is None:
             method = self.cmd_method_conf
         return self._nxapi_command(commands=commands, method=method)
@@ -287,17 +283,13 @@ class XMLClient(RPCBase):
         if response.status_code not in [200]:
             msg = """Invalid status code returned on NX-API POST
 commands: {}
-status_code: {}""".format(
-                commands, response.status_code
-            )
+status_code: {}""".format(commands, response.status_code)
             raise NXAPIPostError(msg)
 
         xml_root = etree.fromstring(response.text)
         response_list = xml_root.xpath("outputs/output")
         if len(commands) != len(response_list):
-            raise NXAPIXMLError(
-                "XML response doesn't match expected number of commands."
-            )
+            raise NXAPIXMLError("XML response doesn't match expected number of commands.")
 
         return response_list
 

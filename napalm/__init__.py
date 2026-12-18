@@ -1,4 +1,4 @@
-import pkg_resources
+from importlib.metadata import version, PackageNotFoundError
 import sys
 import logging
 
@@ -17,14 +17,14 @@ import napalm.nxapi_plumbing  # noqa
 
 # Verify Python Version that is running
 try:
-    if not (sys.version_info.major == 3 and sys.version_info.minor >= 7):
-        raise RuntimeError("NAPALM requires Python 3.7 or greater")
+    if not (sys.version_info.major == 3 and sys.version_info.minor >= 11):
+        raise RuntimeError("NAPALM requires Python 3.11 or greater")
 except AttributeError:
-    raise RuntimeError("NAPALM requires Python 3.7 or greater")
+    raise RuntimeError("NAPALM requires Python 3.11 or greater")
 
 try:
-    __version__ = pkg_resources.get_distribution("napalm").version
-except pkg_resources.DistributionNotFound:
+    __version__ = version("napalm")
+except PackageNotFoundError:
     __version__ = "Not installed"
 
 __all__ = ("get_network_driver", "SUPPORTED_DRIVERS")
