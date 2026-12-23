@@ -1861,6 +1861,10 @@ class IOSDriver(NetworkDriver):
             for item in parse_neighbors["patterns"]:
                 match = item["regexp"].match(line)
                 if match:
+                    if "remote_addr" in match.groupdict():
+                        # a new neighbor starts here, and its description line is optional, so
+                        # don't carry over the previous neighbor's description
+                        neighbor_data_entry.pop("description", None)
                     # a match was found, so update the temp entry with the match's groupdict
                     neighbor_data_entry.update(match.groupdict())
                     if item["record"]:

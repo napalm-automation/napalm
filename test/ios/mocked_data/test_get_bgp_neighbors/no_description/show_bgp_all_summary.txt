@@ -1,0 +1,14 @@
+For address family: IPv4 Unicast
+BGP router identifier 192.0.2.1, local AS number 65000
+BGP table version is 120, main routing table version 120
+
+Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+192.0.2.2       4        65000   30250   30260      120    0    0 3w1d            5
+192.0.2.3       4        65000   30240   30255      120    0    0 3w1d            7
+
+For address family: IPv6 Unicast
+BGP router identifier 192.0.2.1, local AS number 65000
+BGP table version is 40, main routing table version 40
+
+Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd
+192.0.2.2       4        65000   30250   30260       40    0    0 3w1d            2
