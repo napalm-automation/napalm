@@ -1,7 +1,7 @@
 Value NEIGHBOR (\S+)
 Value REMOTE_AS (\d+)
 Value BGP_TYPE (\w+)
-Value VRF (\w+)
+Value VRF (\S+)
 Value DESCRIPTION (.*)
 Value ROUTER_ID (\S+)
 Value BGP_STATE (\w+)
