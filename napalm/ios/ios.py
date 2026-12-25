@@ -576,7 +576,7 @@ class IOSDriver(NetworkDriver):
 
             cmd = "copy {} running-config".format(cfg_file)
             output = self._commit_handler(cmd)
-            if "Invalid input detected" in output:
+            if "Invalid input detected" in output or "Bad mask" in output:
                 self.rollback()
                 err_header = "Configuration merge failed; automatic rollback attempted"
                 merge_error = "{0}:\n{1}".format(err_header, output)
