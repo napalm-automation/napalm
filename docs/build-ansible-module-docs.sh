@@ -21,11 +21,11 @@ if [ "$(git rev-parse HEAD)" != "$NAPALM_ANSIBLE_SHA" ]; then
     exit 1
 fi
 
-uv pip install .
+uv pip install --python "$(command -v python)" .
 # Needed until this is fixed: 
 #   https://github.com/napalm-automation/napalm-ansible/issues/216
-uv pip install setuptools packaging
-uv run pytest -c /dev/null
+uv pip install --python "$(command -v python)" setuptools packaging
+python -m pytest -c /dev/null
 cp module_docs/* $MODULES_OUTPUT/
 
 cd $CWD
