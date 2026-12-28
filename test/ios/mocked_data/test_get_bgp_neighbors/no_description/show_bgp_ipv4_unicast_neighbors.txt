@@ -1,0 +1,38 @@
+BGP neighbor is 192.0.2.2,  remote AS 65000, internal link
+ Description: Primary route reflector
+  BGP version 4, remote router ID 192.0.2.2
+  BGP state = Established, up for 3w1d
+
+ For address family: IPv4 Unicast
+  Session: 192.0.2.2
+                                 Sent       Rcvd
+  Prefix activity:               ----       ----
+    Prefixes Current:              12          5 (Consumes 600 bytes)
+
+                                   Outbound    Inbound
+  Local Policy Denied Prefixes:    --------    -------
+    Total:                                0          0
+
+ For address family: IPv6 Unicast
+  Session: 192.0.2.2
+                                 Sent       Rcvd
+  Prefix activity:               ----       ----
+    Prefixes Current:               4          2 (Consumes 288 bytes)
+
+                                   Outbound    Inbound
+  Local Policy Denied Prefixes:    --------    -------
+    Total:                                0          0
+
+BGP neighbor is 192.0.2.3,  remote AS 65000, internal link
+  BGP version 4, remote router ID 192.0.2.3
+  BGP state = Established, up for 3w1d
+
+ For address family: IPv4 Unicast
+  Session: 192.0.2.3
+                                 Sent       Rcvd
+  Prefix activity:               ----       ----
+    Prefixes Current:              10          7 (Consumes 840 bytes)
+
+                                   Outbound    Inbound
+  Local Policy Denied Prefixes:    --------    -------
+    Total:                                0          0
