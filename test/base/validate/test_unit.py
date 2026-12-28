@@ -70,7 +70,7 @@ _compare_getter = [
             "complies": True,
             "extra": [],
             "missing": [],
-            "present": [1, 2, {"list": [1, 2]}],
+            "present": [1, 2, {"_mode": "strict", "list": [1, 2]}],
         },
     ),
     (
@@ -84,7 +84,7 @@ _compare_getter = [
         {
             "complies": False,
             "extra": [1, 2],
-            "missing": [{"list": [1, 2]}],
+            "missing": [{"_mode": "strict", "list": [1, 2]}],
             "present": [3],
         },
     ),
@@ -425,3 +425,15 @@ class TestValidate:
             assert validate._compare_numeric("<1", "asdasd2")
         with pytest.raises(ValueError):
             assert validate._compare_numeric("<1", "2asdasd")
+
+    def test_compare_does_not_mutate_inputs(self):
+        """Reusing validation data must keep _mode; dst list stays intact."""
+        src = {"_mode": "strict", "a": 1}
+        assert not validate.compare(src, {"a": 1, "b": 2})["complies"]
+        assert src == {"_mode": "strict", "a": 1}
+        # Second run with the same data is still strict.
+        assert not validate.compare(src, {"a": 1, "b": 2})["complies"]
+
+        dst = ["x", "y"]
+        assert validate.compare({"list": ["x"]}, dst)["complies"]
+        assert dst == ["x", "y"]

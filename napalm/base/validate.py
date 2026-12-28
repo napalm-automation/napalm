@@ -46,6 +46,7 @@ def _mode(mode_string: str) -> Dict[str, bool]:
 def _compare_getter_list(
     src: List, dst: List, mode: Dict[str, bool]
 ) -> models.ListValidationResult:
+    dst = list(dst)  # matched items are popped; don't mutate caller's list
     result: models.ListValidationResult = {
         "complies": True,
         "present": [],
@@ -142,6 +143,9 @@ def compare(
         src = str(src)
 
     if isinstance(src, dict):
+        # Copy so popping "_mode" does not mutate the caller's validation
+        # data; reusing it (e.g. for another device) must keep the mode.
+        src = dict(src)
         mode = _mode(src.pop("_mode", ""))
         if "list" in src.keys():
             if not isinstance(dst, list):
