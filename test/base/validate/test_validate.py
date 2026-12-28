@@ -142,6 +142,20 @@ class TestValidate:
 
         assert expected_report == actual_report, yaml.safe_dump(actual_report)
 
+    def test_validation_file_with_tilde(self, tmp_path, monkeypatch):
+        """A validation file path starting with ~/ is expanded."""
+        mocked_data = os.path.join(BASEPATH, "mocked_data", "non_strict_pass")
+        expected_report = _read_yaml(os.path.join(mocked_data, "report.yml"))
+        with open(os.path.join(mocked_data, "validate.yml")) as f:
+            (tmp_path / "validate.yml").write_text(f.read())
+        monkeypatch.setenv("HOME", str(tmp_path))
+        monkeypatch.setenv("USERPROFILE", str(tmp_path))
+
+        device = FakeDriver(mocked_data)
+        actual_report = device.compliance_report("~/validate.yml")
+
+        assert expected_report == actual_report, yaml.safe_dump(actual_report)
+
     def test_immutable_validation_source(self):
         """Test validation_source is not modified."""
         mocked_data = os.path.join(BASEPATH, "mocked_data", "strict_pass_skip")

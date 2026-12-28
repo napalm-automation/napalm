@@ -6,6 +6,7 @@ See: https://napalm.readthedocs.io/en/latest/validate.html
 
 import yaml
 import copy
+import os
 import re
 from math import isclose
 from typing import Dict, List, Union, TypeVar, Optional, TYPE_CHECKING
@@ -23,7 +24,7 @@ numeric_tolerance_regex = re.compile(r"^(\d+)%(\d+)$")
 
 def _get_validation_file(validation_file: str) -> Dict[str, Dict]:
     try:
-        with open(validation_file, "r") as stream:
+        with open(os.path.expanduser(validation_file), "r") as stream:
             try:
                 validation_source = yaml.safe_load(stream)
             except yaml.YAMLError as exc:
