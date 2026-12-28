@@ -1,0 +1,38 @@
+{
+    "TABLE_process_cpu": {
+        "ROW_process_cpu": [
+            {
+                "invoked": 4900233,
+                "onesec_percent": "0.00",
+                "pid": 1,
+                "process": "init",
+                "runtime": 292793,
+                "usecs": 59
+            },
+            {
+                "invoked": 500,
+                "onesec_percent": "0.00",
+                "pid": 2,
+                "process": "kthreadd",
+                "runtime": 5,
+                "usecs": 10
+            },
+            {
+                "invoked": 1117039,
+                "onesec_percent": "0.00",
+                "pid": 3,
+                "process": "migration/0",
+                "runtime": 4542,
+                "usecs": 4
+            },
+            {
+                "invoked": 12520316,
+                "onesec_percent": "0.00",
+                "pid": 4,
+                "process": "ksoftirqd/0",
+                "runtime": 611265,
+                "usecs": 48
+            }
+        ]
+    }
+}

@@ -1560,11 +1560,14 @@ class NXOSDriver(NXOSDriverBase):
             return normalized
 
         def _process_cpu(cpu_data: Dict) -> Dict[int, models.CPUDict]:
-            idle = (
-                cpu_data.get("idle_percent")
-                if cpu_data.get("idle_percent")
-                else cpu_data["TABLE_cpu_util"]["ROW_cpu_util"]["idle_percent"]
-            )
+            idle = cpu_data.get("idle_percent")
+            if not idle:
+                idle = (
+                    cpu_data.get("TABLE_cpu_util", {}).get("ROW_cpu_util", {}).get("idle_percent")
+                )
+            if not idle:
+                # Some platforms (e.g. Nexus 7000) don't report the CPU utilization here
+                return {0: {"%usage": -1.0}}
             assert isinstance(idle, str)
             return {0: {"%usage": round(100 - float(idle), 2)}}
 
