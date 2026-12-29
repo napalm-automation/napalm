@@ -6,6 +6,7 @@ from unittest.mock import Mock
 import pytest
 from lxml import etree as ET
 
+from napalm.iosxr.iosxr import IOSXRDriver
 from napalm.pyIOSXR import IOSXR
 from napalm.pyIOSXR.exceptions import XMLCLIError
 
@@ -91,3 +92,63 @@ def test_make_rpc_call_should_raise_on_partial_errors_by_default(make_device):
     device = make_device(PARTIAL_REPLY)
     with pytest.raises(XMLCLIError):
         device.make_rpc_call(MEMORY_RPC)
+
+
+INVENTORY_REPLY = (
+    HEADER + "<Get><AdminOperational><PlatformInventory><Slot>"
+    "<Naming><Name>RSP0</Name></Naming>"
+    "<CardTable><Card><Attributes><FRUInfo>"
+    "<ModuleAdministrativeState>ADMIN_UP</ModuleAdministrativeState>"
+    "</FRUInfo></Attributes></Card></CardTable>"
+    "</Slot></PlatformInventory></AdminOperational></Get>"
+    '<ResultSummary ErrorCount="0"/></Response>'
+)
+EMPTY_REPLY = HEADER + '<Get/><ResultSummary ErrorCount="0"/></Response>'
+
+
+def make_environment_driver(make_device, memory_reply):
+    driver = IOSXRDriver("router.example.org", "user", "password")
+    driver.get_facts = Mock(return_value={"model": "ASR9K", "os_version": "6.6.2"})
+    driver.device = make_device(memory_reply)
+    driver.device._send_command.side_effect = [
+        INVENTORY_REPLY,
+        memory_reply,
+        EMPTY_REPLY,
+        EMPTY_REPLY,
+    ]
+    return driver
+
+
+@pytest.mark.parametrize(
+    "memory_reply",
+    [
+        PARTIAL_REPLY.replace("<SystemRAMMemory>8388608</SystemRAMMemory>", ""),
+        PARTIAL_REPLY.replace("<FreeApplicationMemory>4194304</FreeApplicationMemory>", ""),
+        PARTIAL_REPLY.replace(
+            "<Summary><SystemRAMMemory>8388608</SystemRAMMemory>"
+            "<FreeApplicationMemory>4194304</FreeApplicationMemory></Summary>",
+            '<Summary ErrorMsg="summary failed" ErrorCode="0x1"/>',
+        ),
+        PARTIAL_REPLY.replace("<Slot>RSP0</Slot>", "<Slot>RSP1</Slot>"),
+        PARTIAL_REPLY.replace("<FreeApplicationMemory>4194304", "<FreeApplicationMemory>bad"),
+    ],
+)
+def test_get_environment_rejects_partial_reply_without_required_memory_data(
+    make_device, memory_reply
+):
+    driver = make_environment_driver(make_device, memory_reply)
+    with pytest.raises(XMLCLIError, match="Partial memory reply lacks valid memory values"):
+        driver.get_environment()
+
+
+@pytest.mark.parametrize("free_ram", [4194304, 0])
+def test_get_environment_accepts_partial_reply_with_valid_memory_data(make_device, free_ram):
+    memory_reply = PARTIAL_REPLY.replace(
+        "<FreeApplicationMemory>4194304",
+        f"<FreeApplicationMemory>{free_ram}",
+    )
+    driver = make_environment_driver(make_device, memory_reply)
+    assert driver.get_environment()["memory"] == {
+        "available_ram": 8388608,
+        "used_ram": 8388608 - free_ram,
+    }
