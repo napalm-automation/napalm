@@ -668,8 +668,18 @@ class IOSXRDriver(NetworkDriver):
             else:
                 rpc_command = "<Get><AdminOperational><MemorySummary>\
                 </MemorySummary></AdminOperational></Get>"
-            result_tree = ETREE.fromstring(self.device.make_rpc_call(rpc_command))
+            # IOS-XR 6.5.3 and 6.6.2 flag an error on the unused <Detail> part of this reply,
+            # while the <Summary> part read below is valid
+            result_tree = ETREE.fromstring(
+                self.device.make_rpc_call(rpc_command, ignore_partial_errors=True)
+            )
 
+            result_summary = result_tree.find("ResultSummary")
+            has_partial_errors = (
+                result_summary is not None and int(result_summary.get("ErrorCount", 0)) > 0
+            )
+            # Distinguish absent or invalid values from a valid zero free-memory value.
+            available_ram = free_ram = -1
             for node in result_tree.xpath(".//Node"):
                 if (
                     napalm.base.helpers.find_txt(node, "Naming/NodeName/Slot")
@@ -678,14 +688,22 @@ class IOSXRDriver(NetworkDriver):
                     available_ram = napalm.base.helpers.convert(
                         int,
                         napalm.base.helpers.find_txt(node, "Summary/SystemRAMMemory"),
+                        default=-1,
                     )
                     free_ram = napalm.base.helpers.convert(
                         int,
                         napalm.base.helpers.find_txt(node, "Summary/FreeApplicationMemory"),
+                        default=-1,
                     )
                     break  # we're only looking at one of the RSP's
 
-            if available_ram and free_ram:
+            # A partial RPC can contain node identifiers but not the requested memory data.
+            if has_partial_errors and (available_ram <= 0 or free_ram < 0):
+                raise XMLCLIError(
+                    "Partial memory reply lacks valid memory values for the active RSP"
+                )
+
+            if available_ram > 0 and free_ram >= 0:
                 used_ram = available_ram - free_ram
                 memory = {}
                 memory["available_ram"] = available_ram
