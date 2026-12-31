@@ -45,6 +45,14 @@ from napalm.base.exceptions import ReplaceConfigException
 logger = logging.getLogger(__name__)
 
 
+def _netconf_session(manager):
+    """Return the ncclient session using the public API when available."""
+    try:
+        return manager.session()
+    except (NotImplementedError, AttributeError):
+        return manager._session
+
+
 class IOSXRNETCONFDriver(NetworkDriver):
     """IOS-XR NETCONF driver class: inherits NetworkDriver from napalm.base."""
 
@@ -187,7 +195,7 @@ class IOSXRNETCONFDriver(NetworkDriver):
         """Return flag with the state of the connection."""
         if self.device is None:
             return {"is_alive": False}
-        return {"is_alive": self.device._session.transport.is_active()}
+        return {"is_alive": _netconf_session(self.device).transport.is_active()}
 
     def load_replace_candidate(self, filename=None, config=None):
         """Open the candidate config and replace."""
