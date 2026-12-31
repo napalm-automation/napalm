@@ -56,6 +56,14 @@ from napalm.junos.utils import junos_views
 log = logging.getLogger(__file__)
 
 
+def _netconf_session(manager):
+    """Return the ncclient session using the public API when available."""
+    try:
+        return manager.session()
+    except (NotImplementedError, AttributeError):
+        return manager._session
+
+
 class JunOSDriver(NetworkDriver):
     """JunOSDriver class - inherits NetworkDriver from napalm.base."""
 
@@ -140,7 +148,7 @@ class JunOSDriver(NetworkDriver):
         except (ConnectTimeoutError, ProbeError) as cte:
             raise ConnectionException(cte.msg) from cte
         self.device.timeout = self.timeout
-        self.device._conn._session.transport.set_keepalive(self.keepalive)
+        _netconf_session(self.device._conn).transport.set_keepalive(self.keepalive)
         if hasattr(self.device, "cu"):
             # make sure to remove the cu attr from previous session
             # ValueError: requested attribute name cu already exists
@@ -194,7 +202,8 @@ class JunOSDriver(NetworkDriver):
         # evaluate the state of the underlying SSH connection
         # and also the NETCONF status from PyEZ
         return {
-            "is_alive": self.device._conn._session.transport.is_active() and self.device.connected
+            "is_alive": _netconf_session(self.device._conn).transport.is_active()
+            and self.device.connected
         }
 
     @staticmethod
@@ -1988,7 +1997,7 @@ class JunOSDriver(NetworkDriver):
         )
 
         traceroute_rpc = E("command", traceroute_command)
-        rpc_reply = self.device._conn.rpc(traceroute_rpc)._NCElement__doc
+        rpc_reply = self.device._conn.rpc(traceroute_rpc)
         # make direct RPC call via NETCONF
         traceroute_results = rpc_reply.find(".//traceroute-results")
 
@@ -2085,7 +2094,7 @@ class JunOSDriver(NetworkDriver):
         )
 
         ping_rpc = E("command", ping_command)
-        rpc_reply = self.device._conn.rpc(ping_rpc)._NCElement__doc
+        rpc_reply = self.device._conn.rpc(ping_rpc)
         # make direct RPC call via NETCONF
         probe_summary = rpc_reply.find(".//probe-results-summary")
 
