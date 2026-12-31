@@ -1,0 +1,29 @@
+{
+  "vlan": {
+    "description": "",
+    "is_enabled": true,
+    "is_up": true,
+    "last_flapped": -1.0,
+    "mac_address": "40:B4:F0:7C:23:81",
+    "mtu": 1518,
+    "speed": 1000.0
+  },
+  "vlan.5": {
+    "description": "admin down svi",
+    "is_enabled": false,
+    "is_up": true,
+    "last_flapped": -1.0,
+    "mac_address": "40:B4:F0:7C:23:81",
+    "mtu": 1518,
+    "speed": 1000.0
+  },
+  "vlan.10": {
+    "description": "active svi",
+    "is_enabled": true,
+    "is_up": true,
+    "last_flapped": -1.0,
+    "mac_address": "40:B4:F0:7C:23:81",
+    "mtu": 1518,
+    "speed": 1000.0
+  }
+}
