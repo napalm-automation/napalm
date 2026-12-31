@@ -151,7 +151,10 @@ class FakeConnectionRPCObject:
     def response(self, non_std_command=None):
         class RPCReply:
             def __init__(self, reply):
-                self._NCElement__doc = reply
+                self._reply = reply
+
+            def find(self, expression):
+                return self._reply.find(expression)
 
         rpc_reply = RPCReply(self._rpc.get_config(get_cmd=non_std_command))
         return rpc_reply
