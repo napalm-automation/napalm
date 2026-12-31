@@ -423,15 +423,20 @@ class JunOSDriver(NetworkDriver):
             # The dictionary values will end up being tuples instead of dictionaries
             interfaces = dict(interfaces)
             for iface, iface_data in interfaces.items():
+                # For physical interfaces <admin-status> will always be there, so just
+                # return the value interfaces[iface]['is_enabled'].
+                # For logical interfaces if <iff-down> is present interface is disabled,
+                # otherwise interface is enabled. Some Junos versions emit duplicate
+                # <iff-down/> elements, causing PyEZ to return a list of bools.
+                is_enabled = iface_data["is_enabled"]
+                if is_enabled is None:
+                    is_enabled = True
+                elif isinstance(is_enabled, list):
+                    is_enabled = all(is_enabled)
+
                 result[iface] = {
                     "is_up": iface_data["is_up"],
-                    # For physical interfaces <admin-status> will always be there, so just
-                    # return the value interfaces[iface]['is_enabled']
-                    # For logical interfaces if <iff-down> is present interface is disabled,
-                    # otherwise interface is enabled
-                    "is_enabled": (
-                        True if iface_data["is_enabled"] is None else iface_data["is_enabled"]
-                    ),
+                    "is_enabled": is_enabled,
                     "description": (iface_data["description"] or ""),
                     "last_flapped": float((iface_data["last_flapped"] or -1)),
                     "mac_address": napalm.base.helpers.convert(
