@@ -1378,12 +1378,6 @@ class NXOSDriver(NXOSDriverBase):
     def get_users(self) -> Dict[str, models.UsersDict]:
         _CISCO_TO_CISCO_MAP = {"network-admin": 15, "network-operator": 5}
 
-        _DEFAULT_USER_DICT: models.UsersDict = {
-            "password": "",
-            "level": 0,
-            "sshkeys": [],
-        }
-
         users: Dict[str, models.UsersDict] = {}
         command = "show running-config"
         section_username_raw_output = self.cli([command]).get(command, "")
@@ -1397,7 +1391,7 @@ class NXOSDriver(NXOSDriverBase):
             if not username:
                 continue
             if username not in users:
-                users[username] = _DEFAULT_USER_DICT.copy()
+                users[username] = {"password": "", "level": 0, "sshkeys": []}
 
             password = user.get("password", "")
             if password:

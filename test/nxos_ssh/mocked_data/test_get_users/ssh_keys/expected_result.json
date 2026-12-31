@@ -1,0 +1,21 @@
+{
+    "admin": {
+        "password": "$5$aH4ttsPk$kNH7qXBaegskBUekuymPzaL5Q0Vh/mQVSdw4tQ0AcU7",
+        "sshkeys": [],
+        "level": 15
+    },
+    "alice": {
+        "password": "!",
+        "sshkeys": [
+            "AAAAB3NzaC1yc2EAAAADAQABAAAAIGFsaWNlLWV4YW1wbGU= alice@example.com"
+        ],
+        "level": 15
+    },
+    "bob": {
+        "password": "!",
+        "sshkeys": [
+            "AAAAB3NzaC1yc2EAAAADAQABAAAAIGJvYi1leGFtcGxl bob@example.com"
+        ],
+        "level": 5
+    }
+}

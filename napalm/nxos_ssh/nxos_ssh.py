@@ -1491,8 +1491,6 @@ class NXOSSSHDriver(NXOSDriverBase):
     def get_users(self):
         _CISCO_TO_CISCO_MAP = {"network-admin": 15, "network-operator": 5}
 
-        _DEFAULT_USER_DICT = {"password": "", "level": 0, "sshkeys": []}
-
         users = {}
         command = "show running-config"
         output = self._send_command(command)
@@ -1503,7 +1501,7 @@ class NXOSSSHDriver(NXOSDriverBase):
             if not username:
                 continue
             if username not in users:
-                users[username] = _DEFAULT_USER_DICT.copy()
+                users[username] = {"password": "", "level": 0, "sshkeys": []}
 
             password = user.get("password", "")
             if password:
