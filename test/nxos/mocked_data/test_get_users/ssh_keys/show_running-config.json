@@ -1,0 +1,11 @@
+
+!Command: show running-config
+
+hostname nxos-spine1
+
+username admin password 5 $5$aH4ttsPk$kNH7qXBaegskBUekuymPzaL5Q0Vh/mQVSdw4tQ0AcU7  role network-admin
+username alice password 5 !  role network-admin
+username alice sshkey ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAAAIGFsaWNlLWV4YW1wbGU= alice@example.com
+username bob password 5 !  role network-operator
+username bob sshkey ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAAAIGJvYi1leGFtcGxl bob@example.com
+no password strength-check
