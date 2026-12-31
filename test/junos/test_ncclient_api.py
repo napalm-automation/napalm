@@ -131,25 +131,25 @@ def test_is_alive_falls_back_to_private_session_on_not_implemented():
 
 def test_ping_uses_public_find_without_private_doc():
     xml_bytes = b"""
-        <rpc-reply>
-          <ping-results>
-            <probe-result>
-              <ip-address>8.8.8.8</ip-address>
-              <rtt>1234</rtt>
-            </probe-result>
-            <probe-results-summary>
-              <probes-sent>1</probes-sent>
-              <packet-loss>0</packet-loss>
-              <rtt-minimum>1234</rtt-minimum>
-              <rtt-maximum>1234</rtt-maximum>
-              <rtt-average>1234</rtt-average>
-              <rtt-stddev>0</rtt-stddev>
-            </probe-results-summary>
-          </ping-results>
-        </rpc-reply>
-        """
-        conn = _PublicSessionConn(_FakeSession())
-        conn.rpc = lambda _rpc: _StrictRPCReply(etree.fromstring(xml_bytes))
+    <rpc-reply>
+      <ping-results>
+        <probe-result>
+          <ip-address>8.8.8.8</ip-address>
+          <rtt>1234</rtt>
+        </probe-result>
+        <probe-results-summary>
+          <probes-sent>1</probes-sent>
+          <packet-loss>0</packet-loss>
+          <rtt-minimum>1234</rtt-minimum>
+          <rtt-maximum>1234</rtt-maximum>
+          <rtt-average>1234</rtt-average>
+          <rtt-stddev>0</rtt-stddev>
+        </probe-results-summary>
+      </ping-results>
+    </rpc-reply>
+    """
+    conn = _PublicSessionConn(_FakeSession())
+    conn.rpc = lambda _rpc: _StrictRPCReply(etree.fromstring(xml_bytes))
     driver = _make_driver(_FakePyEZDevice(conn))
 
     result = driver.ping("8.8.8.8")
@@ -161,15 +161,15 @@ def test_ping_uses_public_find_without_private_doc():
 
 def test_ping_error_uses_public_find_with_nc_element():
     xml_str = """
-        <rpc-reply xmlns="urn:ietf:params:xml:ns:netconf:base:1.0">
-          <rpc-error>
-            <error-message>Host unreachable</error-message>
-          </rpc-error>
-        </rpc-reply>
-        """
-        nc_reply = NCElement(xml_str, JunosDeviceHandler({}).transform_reply())
-        conn = _PublicSessionConn(_FakeSession())
-        conn.rpc = lambda _rpc: nc_reply
+    <rpc-reply xmlns="urn:ietf:params:xml:ns:netconf:base:1.0">
+      <rpc-error>
+        <error-message>Host unreachable</error-message>
+      </rpc-error>
+    </rpc-reply>
+    """
+    nc_reply = NCElement(xml_str, JunosDeviceHandler({}).transform_reply())
+    conn = _PublicSessionConn(_FakeSession())
+    conn.rpc = lambda _rpc: nc_reply
     driver = _make_driver(_FakePyEZDevice(conn))
 
     assert driver.ping("192.0.2.1") == {"error": "Host unreachable"}
@@ -177,22 +177,22 @@ def test_ping_error_uses_public_find_with_nc_element():
 
 def test_traceroute_uses_public_find_without_private_doc():
     xml_bytes = b"""
-        <rpc-reply>
-          <traceroute-results>
-            <hop>
-              <ttl-value>1</ttl-value>
-              <probe-result>
-                <probe-index>1</probe-index>
-                <ip-address>192.0.2.1</ip-address>
-                <host-name>gw.example.net</host-name>
-                <rtt>2500</rtt>
-              </probe-result>
-            </hop>
-          </traceroute-results>
-        </rpc-reply>
-        """
-        conn = _PublicSessionConn(_FakeSession())
-        conn.rpc = lambda _rpc: _StrictRPCReply(etree.fromstring(xml_bytes))
+    <rpc-reply>
+      <traceroute-results>
+        <hop>
+          <ttl-value>1</ttl-value>
+          <probe-result>
+            <probe-index>1</probe-index>
+            <ip-address>192.0.2.1</ip-address>
+            <host-name>gw.example.net</host-name>
+            <rtt>2500</rtt>
+          </probe-result>
+        </hop>
+      </traceroute-results>
+    </rpc-reply>
+    """
+    conn = _PublicSessionConn(_FakeSession())
+    conn.rpc = lambda _rpc: _StrictRPCReply(etree.fromstring(xml_bytes))
     driver = _make_driver(_FakePyEZDevice(conn))
 
     result = driver.traceroute("8.8.8.8")
